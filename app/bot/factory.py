@@ -13,6 +13,7 @@ from aiogram.types import BotCommand, ErrorEvent
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.bot.handlers import (
+    cover_letter,
     cv_builder,
     cv_examples,
     cv_optimizer,
@@ -20,6 +21,7 @@ from app.bot.handlers import (
     fallback,
     menu,
     onboarding,
+    premium,
     profile,
     resumes,
     search_onboarding,
@@ -34,7 +36,7 @@ from app.services.i18n import Translator, gettext
 logger = logging.getLogger(__name__)
 
 BOT_COMMANDS = (
-    "start", "jobs", "newjobs", "cv", "createcv", "optimizecv", "saved",
+    "start", "jobs", "newjobs", "cv", "createcv", "optimizecv", "letter", "translate", "linkedin", "saved",
     "applications", "profile", "settings", "subscription", "help",
 )
 
@@ -92,6 +94,8 @@ def create_dispatcher(
         cv_builder.router,
         cv_optimizer.router,
         cv_preview.router,
+        cover_letter.router,
+        premium.router,
         search_onboarding.router,
         onboarding.router,
         fallback.router,

@@ -58,3 +58,23 @@ class OptimizerCb(CallbackData, prefix="op"):
 
 class ExampleCb(CallbackData, prefix="ex"):
     template: str
+
+
+class LetterCb(CallbackData, prefix="lt"):
+    action: str  # again | shorter | tone | tone_set | lang | lang_set | docx | done
+    value: str = ""
+
+
+class LinkedInCb(CallbackData, prefix="li"):
+    action: str  # lang | again
+    value: str = ""
+
+
+class TranslateCb(CallbackData, prefix="tr"):
+    action: str  # pick | lang
+    resume_id: int = 0
+    value: str = ""
+
+
+class SmartCb(CallbackData, prefix="sm"):
+    action: str  # letter (use the message just sent as a vacancy)

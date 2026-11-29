@@ -16,6 +16,7 @@ Celery · Pydantic · OpenAI / Gemini · WeasyPrint · python-docx · S3-compati
 |---|---|---|
 | 1. Bot foundation | bot, DB, migrations, localisation (en/uk/ru/de), welcome, language, consent, 4 CV scenarios entry, PDF/DOCX upload, OCR, AI CV parsing, profile confirmation & editing, main menu, My CVs, settings, GDPR export/delete | ✅ done, tested |
 | 2. CV Builder | adaptive interview, AI content generation, dynamic section order, 3 templates, PDF/DOCX, preview, NL editing, CV optimizer, version history, CV examples | ✅ done, tested |
+| 2.5 AI assistant | cover letter for a pasted / linked / forwarded / dictated vacancy (edits, tone, language, DOCX), CV translation ⭐, LinkedIn profile ⭐, free-form message & voice understanding | ✅ done, tested |
 | 3. Job engine | sources, normalisation, hard filters, matching, feed, saved jobs | ⏳ next |
 | 4. Application engine | contacts, cover letters, tailoring, Gmail OAuth/API, tracker | planned |
 | 5. Commercial | Telegram Stars payments, subscriptions, credits, scheduler, notifications, admin | planned |
@@ -23,9 +24,32 @@ Celery · Pydantic · OpenAI / Gemini · WeasyPrint · python-docx · S3-compati
 All four CV scenarios (upload, create with AI, improve, examples) work. Menu sections of later
 phases (jobs, applications, subscription…) answer “coming soon”.
 
+### AI assistant features (Phase 2.5)
+
+* **Cover letter** (`/letter`, menu, or just paste a vacancy): the posting can be text, a public link
+  (schema.org `JobPosting` is preferred, SSRF-guarded fetch), a forwarded post or a voice message.
+  Job Description Parser → Cover Letter agent → grounding (sentences with numbers or technical
+  terms found neither in the CV facts nor in the posting are removed; signed with the real name).
+  Buttons: another version, shorter, tone, language, DOCX; any free text is an edit instruction.
+  Every version is stored in `cover_letters`.
+* **Premium ⭐ — CV translation** (`/translate`, CV card, preview language button): a new CV generated
+  from the facts in en/de/uk/ru, original kept. **LinkedIn profile** (`/linkedin`): headline, About,
+  experience bullets, top skills (only from facts) + tips. Premium features are gated by
+  `app/services/payments/entitlements.py`; with `PAYWALL_ENABLED=false` (default until payments exist)
+  they are labelled premium but free.
+* **Message understanding:** text / voice / forwarded messages outside a dialogue go through the
+  Message Router (keyword rules first, AI for the rest): a vacancy → offer a cover letter;
+  “translate my CV”, “help with LinkedIn” → the right section; short questions are answered.
+
+Verified with a **live Gemini key** (`gemini-3.5-flash-lite`): CV parsing, vacancy parsing (German
+posting incl. contact person), cover letter (German, addressed to the named contact, only CV facts),
+LinkedIn texts, message routing, and voice transcription of a real OGG/Opus voice message.
+Fetching real job pages by link could **not** be tested here (the sandbox network blocks job sites);
+HTML/JSON-LD extraction is covered by unit tests.
+
 ### What was verified in this repository
 
-* `pytest`: **99 tests pass** (unit + integration against a real PostgreSQL 16):
+* `pytest`: **128 tests pass** (unit + integration against a real PostgreSQL 16):
   * file validation (format by magic bytes, size, legacy `.doc`, encrypted/corrupted files, zip bombs);
   * text extraction from PDF (incl. embedded hyperlinks, Cyrillic) and DOCX (incl. headers and tables);
   * **real OCR** of an image-only PDF with Tesseract;
@@ -189,8 +213,12 @@ transactions), indexes on hot paths.
 | CV Optimizer | `cv_optimizer.md` | qualitative review + clarifying questions (score is rule-based) | rule-based findings |
 | User Intent Interpreter | `user_intent_interpreter.md` | NL edit request → edit operations | keyword rules (en/de/uk/ru) |
 
-Job Description Parser, Job Matching, Contact Verification, Cover Letter and CV Tailoring agents come
-with Phases 3–4.
+| Job Description Parser | `vacancy_parser.md` | posting → title, company, language, requirements | first line as title |
+| Cover Letter | `cover_letter.md` | personalised letter from facts + posting | deterministic letter (mock only) |
+| LinkedIn Profile | `linkedin_profile.md` | headline, About, experience, top skills | facts verbatim (mock only) |
+| Message Router | `message_router.md` | free-form text/voice → intent | keyword rules (en/de/uk/ru) |
+
+Job Matching, Contact Verification and CV Tailoring agents come with Phases 3–4.
 
 ## Known limitations / open items
 

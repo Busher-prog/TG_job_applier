@@ -62,8 +62,8 @@ async def show(
 
 async def get_text_input(message: Message, bot: Bot, _: Translator, lang_hint: str | None = None) -> str | None:
     """Return text from a text or voice message. Sends feedback on failure."""
-    if message.text:
-        return message.text.strip()
+    if message.text or message.caption:  # caption: forwarded posts with an image
+        return (message.text or message.caption or "").strip()
     voice = message.voice or message.audio
     if voice is None:
         return None

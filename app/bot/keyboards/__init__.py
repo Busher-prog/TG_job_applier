@@ -9,6 +9,7 @@ from app.bot.keyboards.callbacks import (
     ConsentCb,
     CvCb,
     LangCb,
+    TranslateCb,
     MenuCb,
     NavCb,
     ProfileCb,
@@ -24,6 +25,9 @@ MENU_SECTIONS: tuple[str, ...] = (
     "my_cvs",
     "create_cv",
     "improve_cv",
+    "cover_letter",
+    "translate_cv",
+    "linkedin",
     "saved_jobs",
     "applications",
     "profile",
@@ -168,6 +172,7 @@ def cv_detail_kb(
         rows.append([_btn(_("cv.btn_open_editor"), CvCb(action="preview", resume_id=resume_id))])
     if has_file:
         rows.append([_btn(_("cv.btn_download"), CvCb(action="download", resume_id=resume_id))])
+    rows.append([_btn(_("cv.btn_translate"), TranslateCb(action="pick", resume_id=resume_id))])
     if not is_primary:
         rows.append([_btn(_("cv.btn_make_primary"), CvCb(action="primary", resume_id=resume_id))])
     rows.append([_btn(_("cv.btn_delete"), CvCb(action="delete", resume_id=resume_id))])

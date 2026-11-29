@@ -54,6 +54,9 @@ class Settings(BaseSettings):
 
     free_application_limit: int = 5
     daily_application_limit: int = 20
+    # Premium features (CV translation, LinkedIn profile). While payments (Phase 5) are not
+    # implemented the paywall stays off: features are marked as premium but available to everyone.
+    paywall_enabled: bool = False
 
     rate_limit_events: int = 30
     rate_limit_window_seconds: int = 10

@@ -132,7 +132,10 @@
     "search_settings": "⚙️ Sucheinstellungen",
     "subscription": "💳 Abo",
     "support": "💬 Support",
-    "settings": "🔧 Einstellungen"
+    "settings": "🔧 Einstellungen",
+    "cover_letter": "✉️ Anschreiben",
+    "translate_cv": "🌐 CV übersetzen ⭐",
+    "linkedin": "💼 LinkedIn-Profil ⭐"
   },
   "commands": {
     "start": "Start / Hauptmenü",
@@ -146,7 +149,10 @@
     "profile": "Mein Profil",
     "settings": "Einstellungen",
     "subscription": "Abo",
-    "help": "Hilfe & Support"
+    "help": "Hilfe & Support",
+    "letter": "Anschreiben für eine Stelle",
+    "translate": "CV übersetzen (Premium)",
+    "linkedin": "LinkedIn-Profil (Premium)"
   },
   "cv": {
     "list_title": "📄 <b>Meine Lebensläufe</b>",
@@ -164,7 +170,8 @@
     "delete_confirm": "Diesen Lebenslauf endgültig löschen?",
     "deleted": "Lebenslauf gelöscht ✓",
     "primary_set": "Das ist jetzt dein Haupt-Lebenslauf ✓",
-    "btn_open_editor": "👁 Öffnen & bearbeiten"
+    "btn_open_editor": "👁 Öffnen & bearbeiten",
+    "btn_translate": "🌐 Übersetzen ⭐"
   },
   "settings": {
     "title": "🔧 <b>Einstellungen</b>\n\nSprache der Oberfläche: {ui}\nSprache des Lebenslaufs: {cv}\nSprache der Anschreiben: {letter}",
@@ -192,7 +199,7 @@
     "other": "Andere Sprache"
   },
   "help": {
-    "text": "💬 <b>Hilfe & Support</b>\n\n/start — Hauptmenü\n/jobs — Jobs finden\n/cv — meine Lebensläufe\n/createcv — Lebenslauf mit KI erstellen\n/optimizecv — Lebenslauf verbessern\n/profile — mein Profil\n/settings — Sprache, Datenschutz und Daten\n\nFragen oder Probleme? Schreib an {support}."
+    "text": "💬 <b>Hilfe & Support</b>\n\n/start — Hauptmenü\n/jobs — Jobs finden\n/cv — meine Lebensläufe\n/createcv — Lebenslauf mit KI erstellen\n/optimizecv — Lebenslauf verbessern\n/letter — Anschreiben für eine Stelle\n/translate — CV übersetzen ⭐\n/linkedin — LinkedIn-Profil ⭐\n/profile — mein Profil\n/settings — Sprache, Datenschutz und Daten\n\nDu kannst auch einfach schreiben oder sagen, was du brauchst, oder eine Stelle einfügen.\n\nFragen oder Probleme? Schreib an {support}."
   },
   "voice": {
     "transcribing": "🎙 Ich höre zu…",
@@ -293,7 +300,7 @@
     "btn_edit_info": "✏️ Angaben ändern",
     "btn_structure": "🧱 Struktur ändern",
     "btn_design": "🎨 Design ändern",
-    "btn_language": "🌐 Sprache ändern",
+    "btn_language": "🌐 Sprache ändern ⭐",
     "btn_shorter": "✂️ Kürzer machen",
     "btn_pdf": "⬇️ PDF",
     "btn_docx": "⬇️ DOCX",
@@ -367,5 +374,59 @@
     "outro": "Möchtest du so einen Lebenslauf?",
     "btn_similar": "✨ Ähnlichen erstellen: {name}",
     "unavailable": "Beispiele sind gerade nicht verfügbar."
+  },
+  "letter": {
+    "need_cv": "✉️ Für ein Anschreiben brauche ich zuerst die Daten aus deinem Lebenslauf. Lade deinen CV hoch oder erstelle ihn mit KI – das dauert nur ein paar Minuten.",
+    "ask_vacancy": "✉️ <b>Anschreiben</b>\n\nSchick mir die Stelle: Text einfügen, Link senden, Beitrag weiterleiten oder Sprachnachricht aufnehmen.\n\nDas Anschreiben basiert nur auf Fakten aus deinem CV.",
+    "fetching": "🔗 Ich öffne den Link…",
+    "fetch_failed": "Ich konnte die Seite nicht lesen (vielleicht ist ein Login nötig oder sie lädt per JavaScript). Kopiere bitte den Stellentext und schick ihn hier.",
+    "too_short": "Das ist zu wenig. Schick bitte den vollständigen Stellentext – mit Aufgaben und Anforderungen.",
+    "not_vacancy": "Das sieht nicht nach einer Stellenanzeige aus. Schick den Stellentext oder einen Link dazu.",
+    "writing": "✍️ Ich schreibe dein Anschreiben…",
+    "failed": "Das Anschreiben konnte gerade nicht erstellt werden. Versuch es in einer Minute noch einmal.",
+    "title": "✉️ <b>Anschreiben</b>\n{title} · {company}",
+    "subject": "<b>Betreff:</b> {subject}",
+    "matched": "<b>Was ich hervorgehoben habe:</b>",
+    "hint_edit": "Das Anschreiben steht unten – lange drücken zum Kopieren. Um etwas zu ändern, schreib es einfach (z. B. „erwähne meine Deutschkenntnisse“ oder „weniger formell“).",
+    "btn_again": "🔁 Andere Version",
+    "btn_shorter": "✂️ Kürzer",
+    "btn_tone": "🎭 Ton",
+    "btn_language": "🌐 Sprache",
+    "btn_docx": "📄 DOCX herunterladen",
+    "btn_new": "➕ Andere Stelle",
+    "expired": "Dieses Anschreiben ist nicht mehr verfügbar. Starte ein neues.",
+    "choose_tone": "Wähle den Ton:",
+    "tone_professional": "Sachlich",
+    "tone_friendly": "Freundlich",
+    "tone_confident": "Selbstbewusst",
+    "choose_language": "Wähle die Sprache des Anschreibens:"
+  },
+  "premium": {
+    "free_during_test": "⭐ <i>Premium-Funktion – kostenlos, solange der Bot im Testbetrieb ist.</i>",
+    "locked": "⭐ <b>{feature}</b> ist eine Premium-Funktion und mit einem Abo verfügbar.",
+    "feature_cv_translation": "CV-Übersetzung",
+    "feature_linkedin_profile": "LinkedIn-Profil"
+  },
+  "translate": {
+    "need_cv": "🌐 Zum Übersetzen brauche ich zuerst einen CV. Lade deinen CV hoch oder erstelle ihn mit KI.",
+    "choose_language": "🌐 <b>CV übersetzen</b>\n{title}\n\nWähle die Sprache. Ich passe die Formulierungen an diesen Arbeitsmarkt an, alle Fakten bleiben unverändert. Das Original bleibt erhalten.",
+    "working": "🌐 Ich übersetze: {language}…"
+  },
+  "linkedin": {
+    "need_cv": "💼 Für die LinkedIn-Texte brauche ich die Daten aus deinem CV. Lade deinen CV hoch oder erstelle ihn mit KI.",
+    "choose_language": "💼 <b>LinkedIn-Profil</b>\n\nIch schreibe Headline, „Info“-Bereich, Beschreibungen der Berufserfahrung und wähle Top-Skills – nur aus Fakten deines CVs.\n\nIn welcher Sprache?",
+    "working": "💼 Ich schreibe deine LinkedIn-Texte…",
+    "failed": "Die Texte konnten gerade nicht erstellt werden. Versuch es in einer Minute noch einmal.",
+    "headline": "<b>Headline</b>",
+    "about": "<b>Info (About)</b>",
+    "experience": "<b>Berufserfahrung</b>",
+    "skills": "<b>Top-Skills</b>",
+    "tips": "<b>Tipps</b>",
+    "done": "Fertig! Kopiere jeden Block in dein Profil.",
+    "btn_again": "🔁 Andere Version"
+  },
+  "smart": {
+    "looks_like_vacancy": "📌 Das sieht nach einer Stellenanzeige aus. Soll ich ein Anschreiben dafür schreiben?",
+    "btn_letter": "✉️ Anschreiben schreiben"
   }
 }

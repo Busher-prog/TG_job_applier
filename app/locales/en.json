@@ -132,7 +132,10 @@
     "search_settings": "⚙️ Search settings",
     "subscription": "💳 Subscription",
     "support": "💬 Support",
-    "settings": "🔧 Settings"
+    "settings": "🔧 Settings",
+    "cover_letter": "✉️ Cover letter",
+    "translate_cv": "🌐 Translate CV ⭐",
+    "linkedin": "💼 LinkedIn profile ⭐"
   },
   "commands": {
     "start": "Start / main menu",
@@ -146,7 +149,10 @@
     "profile": "My profile",
     "settings": "Settings",
     "subscription": "Subscription",
-    "help": "Help & support"
+    "help": "Help & support",
+    "letter": "Cover letter for a vacancy",
+    "translate": "Translate CV (premium)",
+    "linkedin": "LinkedIn profile (premium)"
   },
   "cv": {
     "list_title": "📄 <b>My CVs</b>",
@@ -164,7 +170,8 @@
     "delete_confirm": "Delete this CV permanently?",
     "deleted": "CV deleted ✓",
     "primary_set": "This CV is now your main CV ✓",
-    "btn_open_editor": "👁 Open & edit"
+    "btn_open_editor": "👁 Open & edit",
+    "btn_translate": "🌐 Translate ⭐"
   },
   "settings": {
     "title": "🔧 <b>Settings</b>\n\nInterface language: {ui}\nCV language: {cv}\nCover letter language: {letter}",
@@ -192,7 +199,7 @@
     "other": "Other language"
   },
   "help": {
-    "text": "💬 <b>Help & support</b>\n\n/start — main menu\n/jobs — find jobs\n/cv — my CVs\n/createcv — create a CV with AI\n/optimizecv — improve a CV\n/profile — my profile\n/settings — language, privacy and data\n\nQuestions or problems? Contact {support}."
+    "text": "💬 <b>Help & support</b>\n\n/start — main menu\n/jobs — find jobs\n/cv — my CVs\n/createcv — create a CV with AI\n/optimizecv — improve a CV\n/letter — cover letter for a vacancy\n/translate — translate CV ⭐\n/linkedin — LinkedIn profile ⭐\n/profile — my profile\n/settings — language, privacy and data\n\nYou can also just write or say what you need, or paste a vacancy.\n\nQuestions or problems? Contact {support}."
   },
   "voice": {
     "transcribing": "🎙 Listening…",
@@ -293,7 +300,7 @@
     "btn_edit_info": "✏️ Edit information",
     "btn_structure": "🧱 Change structure",
     "btn_design": "🎨 Change design",
-    "btn_language": "🌐 Change language",
+    "btn_language": "🌐 Change language ⭐",
     "btn_shorter": "✂️ Make it shorter",
     "btn_pdf": "⬇️ PDF",
     "btn_docx": "⬇️ DOCX",
@@ -367,5 +374,59 @@
     "outro": "Would you like a CV like this?",
     "btn_similar": "✨ Create similar: {name}",
     "unavailable": "Examples are not available right now."
+  },
+  "letter": {
+    "need_cv": "✉️ To write a cover letter I need your CV data first. Upload your CV or create one with AI — it takes a few minutes.",
+    "ask_vacancy": "✉️ <b>Cover letter</b>\n\nSend me the vacancy: paste the text, send a link, forward a post or record a voice message.\n\nI'll write a letter based only on facts from your CV.",
+    "fetching": "🔗 Opening the link…",
+    "fetch_failed": "I couldn't read this page (it may require login or load via JavaScript). Please copy the vacancy text and send it here.",
+    "too_short": "That's too little to go on. Please send the full vacancy text (tasks and requirements).",
+    "not_vacancy": "This doesn't look like a job posting. Send the vacancy text or a link to it.",
+    "writing": "✍️ Writing your cover letter…",
+    "failed": "I couldn't write the letter right now. Please try again in a minute.",
+    "title": "✉️ <b>Cover letter</b>\n{title} · {company}",
+    "subject": "<b>Subject:</b> {subject}",
+    "matched": "<b>What I highlighted:</b>",
+    "hint_edit": "The letter is below — long-press to copy. To change something, just write it (e.g. “mention my German” or “less formal”).",
+    "btn_again": "🔁 Another version",
+    "btn_shorter": "✂️ Shorter",
+    "btn_tone": "🎭 Tone",
+    "btn_language": "🌐 Language",
+    "btn_docx": "📄 Download DOCX",
+    "btn_new": "➕ Another vacancy",
+    "expired": "This letter is no longer available. Start a new one.",
+    "choose_tone": "Choose the tone:",
+    "tone_professional": "Professional",
+    "tone_friendly": "Friendly",
+    "tone_confident": "Confident",
+    "choose_language": "Choose the letter language:"
+  },
+  "premium": {
+    "free_during_test": "⭐ <i>Premium feature — free while the bot is in testing.</i>",
+    "locked": "⭐ <b>{feature}</b> is a premium feature. It's available with a subscription.",
+    "feature_cv_translation": "CV translation",
+    "feature_linkedin_profile": "LinkedIn profile"
+  },
+  "translate": {
+    "need_cv": "🌐 To translate a CV I need one first. Upload your CV or create one with AI.",
+    "choose_language": "🌐 <b>Translate CV</b>\n{title}\n\nChoose the language. I'll adapt the wording for that job market and keep all facts unchanged. The original stays as it is.",
+    "working": "🌐 Translating into {language}…"
+  },
+  "linkedin": {
+    "need_cv": "💼 For LinkedIn texts I need your CV data. Upload your CV or create one with AI.",
+    "choose_language": "💼 <b>LinkedIn profile</b>\n\nI'll write a headline, an “About” section, experience descriptions and pick top skills — only from facts in your CV.\n\nIn which language?",
+    "working": "💼 Writing your LinkedIn texts…",
+    "failed": "I couldn't write the texts right now. Please try again in a minute.",
+    "headline": "<b>Headline</b>",
+    "about": "<b>About</b>",
+    "experience": "<b>Experience</b>",
+    "skills": "<b>Top skills</b>",
+    "tips": "<b>Tips</b>",
+    "done": "Done! Copy each block into your profile.",
+    "btn_again": "🔁 Another version"
+  },
+  "smart": {
+    "looks_like_vacancy": "📌 Looks like a vacancy. Shall I write a cover letter for it?",
+    "btn_letter": "✉️ Write a cover letter"
   }
 }

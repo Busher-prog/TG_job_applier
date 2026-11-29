@@ -75,3 +75,68 @@ def _intent(context: dict[str, Any]) -> dict[str, Any]:
     from app.services.cv.editing import rule_based_intent
 
     return rule_based_intent(context["text"]).model_dump()
+
+
+@mock_handler("vacancy_parser")
+def _vacancy(context: dict[str, Any]) -> dict[str, Any]:
+    from app.services.cover_letters.vacancy import heuristic_vacancy
+
+    return heuristic_vacancy(context["text"]).model_dump()
+
+
+_MOCK_LETTER = {
+    "en": ("Dear Hiring Team,", "I am applying for the position of {title}.", "Best regards,"),
+    "de": ("Sehr geehrte Damen und Herren,", "hiermit bewerbe ich mich auf die Stelle {title}.",
+           "Mit freundlichen Grüßen"),
+    "ru": ("Добрый день!", "Хочу откликнуться на вакансию «{title}».", "С уважением,"),
+    "uk": ("Доброго дня!", "Хочу відгукнутися на вакансію «{title}».", "З повагою,"),
+}
+
+
+@mock_handler("cover_letter")
+def _cover_letter(context: dict[str, Any]) -> dict[str, Any]:
+    # Deterministic letter assembled only from facts (development without an AI key).
+    facts = context["facts"]
+    vacancy = context["vacancy"]
+    greeting, intro, closing = _MOCK_LETTER.get(context["letter_language"], _MOCK_LETTER["en"])
+    title = vacancy.job_title or (facts.experience[0].job_title if facts.experience else "")
+    paragraphs = [intro.format(title=title)]
+    if facts.experience:
+        e = facts.experience[0]
+        paragraphs.append(f"{e.job_title} — {e.company}. " + "; ".join([*e.achievements, *e.responsibilities][:3]))
+    skills = facts.skills.all()[:6]
+    if skills:
+        paragraphs.append(", ".join(skills) + ".")
+    return {
+        "subject": f"{title} – {facts.candidate.full_name or ''}".strip(" –"),
+        "greeting": greeting,
+        "paragraphs": paragraphs,
+        "closing": f"{closing}\n{facts.candidate.full_name or ''}".strip(),
+        "matched_points": [],
+    }
+
+
+@mock_handler("linkedin_profile")
+def _linkedin(context: dict[str, Any]) -> dict[str, Any]:
+    from app.services.cv.facts import exp_id
+
+    facts = context["facts"]
+    roles = context.get("target_roles") or [e.job_title for e in facts.experience[:1]]
+    skills = facts.skills.all()
+    return {
+        "headline": " | ".join([*roles[:1], *skills[:3]]),
+        "about": facts.summary or "",
+        "experience": [
+            {"id": exp_id(i), "description": "\n".join(f"• {b}" for b in [*e.achievements, *e.responsibilities][:4])}
+            for i, e in enumerate(facts.experience)
+        ],
+        "top_skills": skills[:10],
+        "tips": [],
+    }
+
+
+@mock_handler("message_router")
+def _router(context: dict[str, Any]) -> dict[str, Any]:
+    from app.services.ai.message_router import rule_based_intent
+
+    return rule_based_intent(context["text"]).model_dump()

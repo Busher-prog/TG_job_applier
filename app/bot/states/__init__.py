@@ -25,3 +25,8 @@ class PreviewStates(StatesGroup):
 
 class OptimizerStates(StatesGroup):
     answering = State()
+
+
+class CoverLetterStates(StatesGroup):
+    waiting_vacancy = State()
+    editing = State()

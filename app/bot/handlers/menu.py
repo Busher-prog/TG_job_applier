@@ -25,6 +25,9 @@ COMMANDS = {
     "my_cvs": "cv",
     "create_cv": "createcv",
     "improve_cv": "optimizecv",
+    "cover_letter": "letter",
+    "translate_cv": "translate",
+    "linkedin": "linkedin",
     "saved_jobs": "saved",
     "applications": "applications",
     "profile": "profile",
@@ -65,6 +68,18 @@ async def open_section(
         from app.bot.handlers.cv_builder import start_builder
 
         await start_builder(target, user, _, session, state)
+    elif section == "cover_letter":
+        from app.bot.handlers.cover_letter import start_cover_letter
+
+        await start_cover_letter(target, user, _, session, state)
+    elif section == "translate_cv":
+        from app.bot.handlers.premium import start_translation
+
+        await start_translation(target, user, _, session, state)
+    elif section == "linkedin":
+        from app.bot.handlers.premium import start_linkedin
+
+        await start_linkedin(target, user, _, session, state)
     elif section == "improve_cv":
         from app.bot.handlers.onboarding import ask_for_upload
 

@@ -35,6 +35,7 @@ from app.services.cv.versions import (
     restore_version,
 )
 from app.services.i18n import Translator
+from app.services.payments.entitlements import PremiumFeature, has_access
 from app.services.users.profile_edit import ProfileEditError, update_profile_field
 
 logger = logging.getLogger(__name__)
@@ -264,6 +265,11 @@ async def preview_action(
         await call.answer()
         intent = EditIntent(operations=[EditOperation(op="change_template", value=value)])
         await _apply_and_send(message, user, _, session, state, resume, doc, intent, f"design: {value}")
+    elif action in ("language", "lang") and not await has_access(session, user, PremiumFeature.CV_TRANSLATION):
+        from app.bot.handlers.premium import ensure_access
+
+        await call.answer()
+        await ensure_access(call, user, _, session, PremiumFeature.CV_TRANSLATION)
     elif action == "language":
         await call.answer()
         rows = [[_p(_(f"languages.{c}"), "lang", rid, c) for c in ("en", "de")],
