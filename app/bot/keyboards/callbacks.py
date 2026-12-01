@@ -78,3 +78,9 @@ class TranslateCb(CallbackData, prefix="tr"):
 
 class SmartCb(CallbackData, prefix="sm"):
     action: str  # letter (use the message just sent as a vacancy)
+
+
+class JobsCb(CallbackData, prefix="jb"):
+    action: str  # cv | card | save | letter | new | saved
+    listing_id: int = 0
+    pos: int = 0

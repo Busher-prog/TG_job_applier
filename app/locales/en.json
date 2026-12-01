@@ -428,5 +428,29 @@
   "smart": {
     "looks_like_vacancy": "📌 Looks like a vacancy. Shall I write a cover letter for it?",
     "btn_letter": "✉️ Write a cover letter"
+  },
+  "jobs": {
+    "ask_query": "🔎 <b>What job are we looking for?</b>\n\nWrite or dictate it in your own words: role, city, remote.\nFor example: “content creator in Berlin or remote”, “UX designer remote”, “marketing manager in Vienna”.\n\nI search company career sites (Stripe, HelloFresh, Delivery Hero, Bosch, Spotify and 35+ more) and open job boards, then compare every job with your CV.",
+    "btn_by_cv": "🎯 Match jobs to my CV",
+    "searching": "🔎 Searching company career sites and open job boards… This takes up to 30 seconds.",
+    "found": "✅ Found <b>{total}</b> jobs for “{query}”.\nShowing the best {shown} — the ones that fit your CV best come first.",
+    "not_found": "😕 Nothing found for “{query}” right now.\n\nTry another wording: a different job title, in English, without the city, or add “remote”.",
+    "no_new": "No new jobs for “{query}” yet — you have already seen all matching ones. Check back later.",
+    "sources_failed": "\n<i>Some sources ({count}) did not respond — results may be incomplete.</i>",
+    "match": "🎯 CV match: <b>{score}%</b> — {category}",
+    "cat_high": "great fit",
+    "cat_good": "good fit",
+    "cat_conditional": "partial fit",
+    "cat_hidden": "weak fit",
+    "remote": "remote",
+    "source_company": "company site ({ats})",
+    "btn_open": "🔗 Open the job & apply",
+    "btn_letter": "✉️ Cover letter",
+    "btn_save": "⭐ Save",
+    "btn_saved": "✓ Saved",
+    "btn_new_search": "🔎 New search",
+    "saved": "Saved ⭐",
+    "unsaved": "Removed from saved",
+    "saved_empty": "⭐ No saved jobs yet. Tap “⭐ Save” on a job card to come back to it later."
   }
 }

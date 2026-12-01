@@ -30,3 +30,7 @@ class OptimizerStates(StatesGroup):
 class CoverLetterStates(StatesGroup):
     waiting_vacancy = State()
     editing = State()
+
+
+class JobSearchStates(StatesGroup):
+    waiting_query = State()

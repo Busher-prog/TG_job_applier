@@ -68,6 +68,11 @@ class Settings(BaseSettings):
 
     mock_mode: bool = False
 
+    # Job search (Phase 3). Sources: company_boards, arbeitnow, remotive, himalayas, jobicy, remoteok.
+    job_sources: str = "company_boards,arbeitnow,remotive,himalayas,jobicy,remoteok"
+    job_company_boards: str = ""  # extra boards "greenhouse:slug:Name,lever:slug:Name,ashby:..,smartrecruiters:.."
+    job_search_timeout: int = 18
+
     @field_validator("admin_telegram_ids", mode="before")
     @classmethod
     def _parse_admin_ids(cls, value: object) -> object:

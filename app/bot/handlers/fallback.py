@@ -5,7 +5,12 @@ from __future__ import annotations
 from aiogram import Bot, Router
 from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import keyboards as kb
@@ -56,6 +61,11 @@ async def smart_message(
             [InlineKeyboardButton(text=_("smart.btn_letter"), callback_data=SmartCb(action="letter").pack())],
             [InlineKeyboardButton(text=_("common.main_menu"), callback_data=NavCb(to="menu").pack())],
         ]))
+    elif intent.intent == "find_jobs" and len(text.split()) >= 3:
+        # "find me a designer job in Berlin" — the request itself is the search query.
+        from app.bot.handlers.jobs import run_search
+
+        await run_search(message, user, _, session, state, text)
     elif intent.intent in INTENT_SECTIONS:
         from app.bot.handlers.menu import open_section
 

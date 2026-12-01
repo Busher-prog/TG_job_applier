@@ -17,12 +17,12 @@ Celery · Pydantic · OpenAI / Gemini · WeasyPrint · python-docx · S3-compati
 | 1. Bot foundation | bot, DB, migrations, localisation (en/uk/ru/de), welcome, language, consent, 4 CV scenarios entry, PDF/DOCX upload, OCR, AI CV parsing, profile confirmation & editing, main menu, My CVs, settings, GDPR export/delete | ✅ done, tested |
 | 2. CV Builder | adaptive interview, AI content generation, dynamic section order, 3 templates, PDF/DOCX, preview, NL editing, CV optimizer, version history, CV examples | ✅ done, tested |
 | 2.5 AI assistant | cover letter for a pasted / linked / forwarded / dictated vacancy (edits, tone, language, DOCX), CV translation ⭐, LinkedIn profile ⭐, free-form message & voice understanding | ✅ done, tested |
-| 3. Job engine | sources, normalisation, hard filters, matching, feed, saved jobs | ⏳ next |
+| 3. Job engine | search by free-form request / voice / CV, company career boards + open job feeds, dedupe, location & remote filters, CV match score + AI fit, job cards, saved jobs, new jobs | ✅ search done, tested (scheduler & search settings screen: later) |
 | 4. Application engine | contacts, cover letters, tailoring, Gmail OAuth/API, tracker | planned |
 | 5. Commercial | Telegram Stars payments, subscriptions, credits, scheduler, notifications, admin | planned |
 
 All four CV scenarios (upload, create with AI, improve, examples) work. Menu sections of later
-phases (jobs, applications, subscription…) answer “coming soon”.
+phases (applications, search settings, subscription) answer “coming soon”.
 
 ### AI assistant features (Phase 2.5)
 
@@ -47,9 +47,32 @@ LinkedIn texts, message routing, and voice transcription of a real OGG/Opus voic
 Fetching real job pages by link could **not** be tested here (the sandbox network blocks job sites);
 HTML/JSON-LD extraction is covered by unit tests.
 
+### Job search (Phase 3)
+
+* Entry points: **🔎 Find jobs** (`/jobs`), “🎯 match to my CV”, or any message like “найди мне работу
+  дизайнером в Берлине” / “UX designer remote” (text or voice). **🆕 New jobs** re-runs the last search and
+  shows only unseen jobs; **⭐ Saved jobs** lists saved cards.
+* Sources (`app/providers/job_sources/`), all official public APIs, no keys:
+  * company career sites through their ATS boards — Greenhouse, Lever, Ashby, SmartRecruiters
+    (41 verified companies, e.g. Stripe, HelloFresh, Celonis, SumUp, Adyen, Delivery Hero, Bosch, Spotify,
+    OpenAI, Notion, n8n; add more with `JOB_COMPANY_BOARDS=greenhouse:slug:Name,...`);
+  * open job feeds — Arbeitnow (DE/EU), Remotive, Himalayas, Jobicy, RemoteOK.
+  Lists are cached for 30 min; a failing source never breaks the search (reported to the user).
+* Pipeline: Job Query agent (request → role keywords in en/local language, places, remote) with a
+  rule-based fallback → parallel fetch → title / location filters (region-locked remote jobs such as
+  “Remote (US)” are dropped for a candidate in Europe, using the profile city/country) → dedupe →
+  deterministic score (title, CV skills, location, freshness) → full descriptions for the top 20 →
+  Job Match agent for the top 8 (fit + reasons + missing requirements, grounded in CV facts) →
+  `job_listings` / `job_matches` (`shown_at` drives “new jobs”).
+* Card buttons: open the job (apply on the company site), cover letter for this job, save.
+* Verified live (Gemini + real sources): e.g. “content creator, Berlin or remote” → MAGYC DRINKS (Berlin),
+  VaynerMedia (remote), HelloFresh “Senior AI Content Creator” rated *partial* with the missing GenAI
+  skills listed. Gemini’s Google Search tool is **not** used: on the free tier it returns 429.
+* Arbeitnow’s terms ask commercial users to contact them — check before a paid launch.
+
 ### What was verified in this repository
 
-* `pytest`: **128 tests pass** (unit + integration against a real PostgreSQL 16):
+* `pytest`: **148 tests pass** (unit + integration against a real PostgreSQL 16):
   * file validation (format by magic bytes, size, legacy `.doc`, encrypted/corrupted files, zip bombs);
   * text extraction from PDF (incl. embedded hyperlinks, Cyrillic) and DOCX (incl. headers and tables);
   * **real OCR** of an image-only PDF with Tesseract;

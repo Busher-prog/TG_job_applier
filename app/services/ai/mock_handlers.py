@@ -140,3 +140,20 @@ def _router(context: dict[str, Any]) -> dict[str, Any]:
     from app.services.ai.message_router import rule_based_intent
 
     return rule_based_intent(context["text"]).model_dump()
+
+
+@mock_handler("job_query")
+def _job_query(context: dict[str, Any]) -> dict[str, Any]:
+    return context["fallback"].model_dump()
+
+
+@mock_handler("job_match")
+def _job_match(context: dict[str, Any]) -> dict[str, Any]:
+    reasons = {"ru": "Совпадают навыки: {}", "uk": "Збігаються навички: {}", "de": "Passende Skills: {}"}
+    template = reasons.get(context.get("ui_language", "en"), "Matching skills: {}")
+    items = []
+    for job, matched in zip(context["jobs"], context["matched"], strict=False):
+        fit = "high" if len(matched) >= 2 else "good" if matched else "low"
+        items.append({"n": job["n"], "fit": fit,
+                      "reasons": [template.format(", ".join(matched[:3]))] if matched else [], "missing": []})
+    return {"items": items}

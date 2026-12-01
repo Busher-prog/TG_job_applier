@@ -428,5 +428,29 @@
   "smart": {
     "looks_like_vacancy": "📌 Das sieht nach einer Stellenanzeige aus. Soll ich ein Anschreiben dafür schreiben?",
     "btn_letter": "✉️ Anschreiben schreiben"
+  },
+  "jobs": {
+    "ask_query": "🔎 <b>Welchen Job suchen wir?</b>\n\nSchreib oder sprich es in deinen eigenen Worten: Position, Stadt, remote.\nZum Beispiel: „Content Creator in Berlin oder remote“, „UX Designer remote“, „Marketing Manager in Wien“.\n\nIch suche auf Karriereseiten von Unternehmen (Stripe, HelloFresh, Delivery Hero, Bosch, Spotify und 35+ weitere) und in offenen Jobbörsen und vergleiche jede Stelle mit deinem Lebenslauf.",
+    "btn_by_cv": "🎯 Passend zu meinem CV",
+    "searching": "🔎 Ich durchsuche Karriereseiten und offene Jobbörsen… Das dauert bis zu 30 Sekunden.",
+    "found": "✅ <b>{total}</b> Stellen gefunden für „{query}“.\nIch zeige die besten {shown} — die am besten zu deinem CV passenden zuerst.",
+    "not_found": "😕 Für „{query}“ habe ich gerade nichts gefunden.\n\nVersuch eine andere Formulierung: anderer Jobtitel, auf Englisch, ohne Stadt oder mit „remote“.",
+    "no_new": "Noch keine neuen Stellen für „{query}“ — alle passenden hast du schon gesehen. Schau später wieder vorbei.",
+    "sources_failed": "\n<i>Einige Quellen ({count}) haben nicht geantwortet — die Ergebnisse können unvollständig sein.</i>",
+    "match": "🎯 CV-Match: <b>{score}%</b> — {category}",
+    "cat_high": "passt sehr gut",
+    "cat_good": "passt gut",
+    "cat_conditional": "passt teilweise",
+    "cat_hidden": "passt kaum",
+    "remote": "remote",
+    "source_company": "Unternehmensseite ({ats})",
+    "btn_open": "🔗 Stelle öffnen & bewerben",
+    "btn_letter": "✉️ Anschreiben",
+    "btn_save": "⭐ Merken",
+    "btn_saved": "✓ Gemerkt",
+    "btn_new_search": "🔎 Neue Suche",
+    "saved": "Gemerkt ⭐",
+    "unsaved": "Aus gemerkten entfernt",
+    "saved_empty": "⭐ Noch keine gemerkten Stellen. Tippe auf „⭐ Merken“ bei einer Stelle, um später darauf zurückzukommen."
   }
 }
