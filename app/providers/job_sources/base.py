@@ -29,7 +29,7 @@ class SearchTerms:
 
 @dataclass(slots=True)
 class RawJob:
-    source: str                 # source code, e.g. "greenhouse:stripe", "remotive"
+    source: str                 # source code, e.g. "karriere_at", "greenhouse:stripe"
     external_id: str
     title: str
     company: str
@@ -52,9 +52,22 @@ class RawJob:
         return fingerprint(self.title, self.company)
 
 
+_GENDER = re.compile(r"\((?:[mwfdxi]\s*[/|,*]\s*){1,3}[mwfdxi]\)|\b[mwfd]/[mwfd]/[mwfdx]\b|:in\b|\*in\b|/in\b|innen\b", re.I)
+_LEGAL = re.compile(r"\b(gmbh|ag|kg|og|e\.?u\.?|se|ltd|inc|llc|co|& co|gesmbh|mbh|holding|austria|österreich|"
+                    r"deutschland|group|gruppe)\b\.?", re.I)
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9а-яёіїєґäöüß]+", " ", text.lower()).strip()
+
+
 def fingerprint(title: str, company: str) -> str:
-    norm = re.sub(r"[^a-z0-9а-яёіїєґäöüß]+", " ", f"{title}|{company}".lower()).strip()
-    return hashlib.sha256(norm.encode()).hexdigest()
+    """Same job on two portals → same fingerprint ("(m/w/d)", gendered endings, legal forms ignored)."""
+    # "Title (m/w/d) - Standort Wien" and "Title" are one job; "ACME GmbH Standort Wien" and "ACME" one company.
+    t = _norm(_GENDER.sub(" ", re.split(r"\s+[-–|]\s+", title, maxsplit=1)[0]))
+    words = [w for w in _norm(_LEGAL.sub(" ", company)).split() if len(w) > 2]
+    c = words[0] if words else ""
+    return hashlib.sha256(f"{t}|{c}".encode()).hexdigest()
 
 
 class JobSourceAdapter(Protocol):

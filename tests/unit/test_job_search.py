@@ -13,7 +13,7 @@ from app.providers.job_sources.base import (
     location_matches,
     title_matches,
 )
-from app.providers.job_sources.feeds import Arbeitnow, Himalayas, Remotive
+from app.providers.job_sources.feeds import Arbeitnow
 from app.schemas.cv import CandidateContact, ExperienceItem, ParsedCV, SkillsBlock
 from app.schemas.jobs import JobQuery
 from app.services.jobs.query import heuristic_query
@@ -115,24 +115,20 @@ async def test_failing_board_does_not_break_search() -> None:
     assert [(j.company, j.remote) for j in jobs] == [("OK Inc", True)]
 
 
-async def test_feeds_parse_and_filter() -> None:
+async def test_arbeitnow_parse_and_filter() -> None:
     clear_cache()
     routes = {
         "https://www.arbeitnow.com/api/job-board-api": {"data": [
             {"slug": "cc-1", "company_name": "Magyc", "title": "Social Media Manager und Content Creator",
              "description": "<p>TikTok</p>", "remote": False, "url": "https://arbeitnow.com/cc-1",
-             "location": "Berlin", "created_at": 1764000000}]},
-        "https://remotive.com/api/remote-jobs": {"jobs": [
-            {"id": 1, "url": "https://remotive.com/1", "title": "Content Creator", "company_name": "R",
-             "candidate_required_location": "USA only", "description": "x"}]},
-        "https://himalayas.app/jobs/api/search": 429,
+             "location": "Berlin", "created_at": 1764000000},
+            {"slug": "cc-2", "company_name": "Far", "title": "Content Creator", "description": "x", "remote": False,
+             "url": "https://arbeitnow.com/cc-2", "location": "Hamburg", "created_at": 1764000000}],
+            "links": {"next": None}},
     }
     terms = SearchTerms(titles=["content creator"], locations=["berlin"])
     async with _client(routes) as client:
         assert [j.company for j in await Arbeitnow().search(client, terms)] == ["Magyc"]
-        assert await Remotive().search(client, terms) == []  # US-only remote job is not shown for Berlin
-        with pytest.raises(httpx.HTTPStatusError):
-            await Himalayas().search(client, terms)
 
 
 # --- scoring ------------------------------------------------------------------------------------------

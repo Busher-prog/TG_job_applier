@@ -19,13 +19,19 @@ from app.database.models import User
 from app.database.models.jobs import JobListing, JobMatch
 from app.database.repositories.audit import audit
 from app.prompts import load_prompt, untrusted
-from app.providers.job_sources import JobSourceAdapter, RawJob, get_job_sources
+from app.providers.job_sources import (
+    SOURCE_PRIORITY,
+    JobSourceAdapter,
+    RawJob,
+    get_job_sources,
+)
 from app.providers.job_sources.base import USER_AGENT
 from app.providers.llm import LLMError, get_llm
 from app.schemas.cv import ParsedCV
 from app.schemas.jobs import JobFitBatch, JobQuery
 from app.services.ai.grounding import is_grounded
 from app.services.cv.facts import facts_payload, facts_text
+from app.services.jobs.filters import JobFilters, passes
 from app.services.jobs.query import to_terms
 from app.services.matching.scorer import (
     Scored,
@@ -79,15 +85,16 @@ async def _collect(
 
 
 def _dedupe(found: list[tuple[JobSourceAdapter, RawJob]]) -> list[tuple[JobSourceAdapter, RawJob]]:
+    """One card per job: the preferred source wins (Austrian portals first), then the longer description."""
     best: dict[str, tuple[JobSourceAdapter, RawJob]] = {}
     for src, job in found:
-        key = job.fingerprint
-        current = best.get(key)
-        # Prefer the company's own board (has the direct apply link), then the longer description.
-        if current is None or (src.code == "company_boards" and current[0].code != "company_boards") or (
-            current[0].code == src.code and len(job.description) > len(current[1].description)
-        ):
-            best[key] = (src, job)
+        current = best.get(job.fingerprint)
+        if current is None:
+            best[job.fingerprint] = (src, job)
+            continue
+        mine, theirs = SOURCE_PRIORITY.get(src.code, 0), SOURCE_PRIORITY.get(current[0].code, 0)
+        if mine > theirs or (mine == theirs and len(job.description) > len(current[1].description)):
+            best[job.fingerprint] = (src, job)
     return list(best.values())
 
 
@@ -181,31 +188,42 @@ async def _save(session: AsyncSession, user: User, items: list[Scored]) -> list[
     return out
 
 
+def _priority(source: str) -> int:
+    code = "company_boards" if ":" in source else source
+    return SOURCE_PRIORITY.get(code, 0)
+
+
+def _rank(item: Scored) -> tuple[int, datetime]:
+    # The preferred (Austrian) portals get a small boost in the order, not in the shown match %.
+    return item.score + 3 * _priority(item.job.source), item.job.published_at or datetime.min.replace(tzinfo=UTC)
+
+
 async def search_jobs(
     session: AsyncSession, user: User, facts: ParsedCV | None, query: JobQuery, *, ui_language: str,
     sources: list[JobSourceAdapter] | None = None, client: httpx.AsyncClient | None = None,
-    home: list[str] | None = None,
+    home: list[str] | None = None, filters: JobFilters | None = None,
 ) -> SearchOutcome:
     settings = get_settings()
     sources = sources if sources is not None else get_job_sources()
+    filters = filters or JobFilters()
     own_client = client is None
     client = client or httpx.AsyncClient(timeout=15, follow_redirects=True, headers={"User-Agent": USER_AGENT})
     try:
         found, ok, failed = await _collect(client, sources, query, settings.job_search_timeout, home or [])
-        unique = _dedupe(found)
+        unique = [(src, job) for src, job in _dedupe(found) if passes(job, filters)]
         skills = candidate_skills(facts, query)
         scored = sorted(((src, score_job(job, query, skills, home=home)) for src, job in unique),
-                        key=lambda p: (p[1].score, p[1].job.published_at or datetime.min.replace(tzinfo=UTC)),
-                        reverse=True)[:MAX_RESULTS]
+                        key=lambda p: _rank(p[1]), reverse=True)[:MAX_RESULTS]
         await _details(client, scored)
-        top = [score_job(item.job, query, skills, home=home) for _, item in scored]  # rescore with full descriptions
+        # Rescore with full descriptions; the work-format filter needs them too ("hybrid", "Homeoffice").
+        top = [score_job(item.job, query, skills, home=home) for _, item in scored if passes(item.job, filters)]
     finally:
         if own_client:
             await client.aclose()
-    top.sort(key=lambda s: s.score, reverse=True)
+    top.sort(key=_rank, reverse=True)
     if facts is not None:
         await _ai_fit(top[:AI_FIT_TOP], facts, ui_language)
-        top.sort(key=lambda s: s.score, reverse=True)
+        top.sort(key=_rank, reverse=True)
     jobs = await _save(session, user, top)
     await audit(session, "jobs.search", user_id=user.id, entity_type="job_search", entity_id=None,
                 found=len(unique), shown=len(jobs), sources_failed=failed)

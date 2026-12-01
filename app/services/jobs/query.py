@@ -28,6 +28,17 @@ _PLACES: dict[str, tuple[str, ...]] = {
     r"лейпциг|ляйпциг|leipzig": ("leipzig",),
     r"герман|німеччин|deutschland|germany": ("germany", "deutschland"),
     r"вен[аеуы]\b|відень|wien|vienna": ("vienna", "wien"),
+    r"грац|graz": ("graz",),
+    r"линц|лінц|linz": ("linz",),
+    r"зальцбург|salzburg": ("salzburg",),
+    r"инсбрук|інсбрук|innsbruck": ("innsbruck",),
+    r"клагенфурт|klagenfurt": ("klagenfurt",),
+    r"санкт-п[её]льтен|st\.? ?p[öo]e?lten": ("st. pölten",),
+    r"вельс|wels\b": ("wels",),
+    r"нижн\w* австри|niederösterreich|lower austria": ("niederösterreich",),
+    r"верхн\w* австри|oberösterreich|upper austria": ("oberösterreich",),
+    r"штири|steiermark|styria": ("steiermark",),
+    r"тирол|tirol|tyrol": ("tirol",),
     r"австри|австрі|österreich|austria": ("austria", "österreich"),
     r"цюрих|zürich|zurich": ("zurich", "zürich"),
     r"швейцари|швейцарі|schweiz|switzerland": ("switzerland", "schweiz"),
@@ -149,6 +160,23 @@ async def build_query(
     if not query.titles:
         query = query.model_copy(update={"titles": fallback.titles})
     return query
+
+
+def expand_places(values: list[str]) -> list[str]:
+    """User-typed places ("Вена", "Graz", "Österreich") → names the job boards use."""
+    found: list[str] = []
+    for value in values:
+        low = value.strip().lower()
+        if not low:
+            continue
+        matched = False
+        for pattern, names in _PLACES.items():
+            if re.search(pattern, low):
+                found += [n for n in names if n not in found]
+                matched = True
+        if not matched and low not in found:
+            found.append(low)
+    return found
 
 
 def home_places(city: str | None, country: str | None) -> list[str]:

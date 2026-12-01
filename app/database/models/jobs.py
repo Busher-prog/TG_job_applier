@@ -46,6 +46,7 @@ class SearchPreference(IdMixin, TimestampMixin, Base):
     preferred_industries: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
     has_work_permit: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
     needs_visa_sponsorship: Mapped[bool | None] = mapped_column(Boolean)
+    sources: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)  # empty = all sources
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_search_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

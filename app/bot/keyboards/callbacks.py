@@ -84,3 +84,9 @@ class JobsCb(CallbackData, prefix="jb"):
     action: str  # cv | card | save | letter | new | saved
     listing_id: int = 0
     pos: int = 0
+
+
+class SearchCb(CallbackData, prefix="ss"):
+    action: str  # show | edit | toggle | clear
+    field: str = ""
+    value: str = ""

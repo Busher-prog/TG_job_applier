@@ -68,8 +68,8 @@ class Settings(BaseSettings):
 
     mock_mode: bool = False
 
-    # Job search (Phase 3). Sources: company_boards, arbeitnow, remotive, himalayas, jobicy, remoteok.
-    job_sources: str = "company_boards,arbeitnow,remotive,himalayas,jobicy,remoteok"
+    # Job search (Phase 3). Sources in priority order: karriere_at, jobs_at, company_boards, arbeitnow.
+    job_sources: str = "karriere_at,jobs_at,company_boards,arbeitnow"
     job_company_boards: str = ""  # extra boards "greenhouse:slug:Name,lever:slug:Name,ashby:..,smartrecruiters:.."
     job_search_timeout: int = 18
 

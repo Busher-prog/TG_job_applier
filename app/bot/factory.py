@@ -26,6 +26,7 @@ from app.bot.handlers import (
     profile,
     resumes,
     search_onboarding,
+    search_settings,
     settings,
     start,
 )
@@ -37,7 +38,7 @@ from app.services.i18n import Translator, gettext
 logger = logging.getLogger(__name__)
 
 BOT_COMMANDS = (
-    "start", "jobs", "newjobs", "cv", "createcv", "optimizecv", "letter", "translate", "linkedin", "saved",
+    "start", "jobs", "newjobs", "search", "cv", "createcv", "optimizecv", "letter", "translate", "linkedin", "saved",
     "applications", "profile", "settings", "subscription", "help",
 )
 
@@ -98,6 +99,7 @@ def create_dispatcher(
         cover_letter.router,
         premium.router,
         jobs.router,
+        search_settings.router,
         search_onboarding.router,
         onboarding.router,
         fallback.router,

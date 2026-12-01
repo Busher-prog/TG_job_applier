@@ -87,3 +87,42 @@ async def test_saving_foreign_listing_is_per_user(dispatcher, session_factory, s
         users = {u.telegram_id: u.id for u in (await s.scalars(select(User))).all()}
         owners = {row.user_id for row in (await s.scalars(select(SavedJob))).all()}
     assert owners == {users[962]}  # saving only ever affects the caller's own list
+
+
+async def test_search_settings_are_applied(harness, session_factory, sample_pdf):  # type: ignore[no-untyped-def]
+    from app.bot.keyboards.callbacks import SearchCb
+    from app.database.models.jobs import SearchPreference
+
+    await _with_cv(harness, sample_pdf)
+    calls = await harness.click("m:search_settings")
+    assert "Настройки поиска" in harness.texts(calls)[-1]
+
+    await harness.click(SearchCb(action="edit", field="roles").pack())
+    await harness.send("Content Creator, Video Editor")
+    await harness.click(SearchCb(action="edit", field="cities").pack())
+    await harness.send("Berlin")
+    await harness.click(SearchCb(action="edit", field="exclusions").pack())
+    await harness.send("Social Media")
+    await harness.click(SearchCb(action="edit", field="salary").pack())
+    calls = await harness.send("сколько-то")
+    assert "Не понял сумму" in harness.texts(calls)[-1]
+    calls = await harness.send("2800")
+    screen = harness.texts(calls)[-1]
+    assert "Content Creator, Video Editor" in screen and "Berlin" in screen and "2 800 €" in screen
+    calls = await harness.click(SearchCb(action="toggle", field="formats", value="onsite").pack())
+    assert "✅ в офисе" in harness.buttons(calls)
+
+    async with session_factory() as s:
+        pref = await s.scalar(select(SearchPreference))
+    assert pref.target_roles == ["Content Creator", "Video Editor"] and pref.work_formats == ["onsite"]
+    assert pref.salary_period == "month" and pref.exclusions == ["Social Media"]
+
+    calls = await harness.click(JobsCb(action="cv").pack())
+    joined = "\n".join(harness.texts(calls))
+    assert "С учётом твоих настроек поиска" in joined
+    assert "Sunny Apps GmbH" in joined            # Content Creator, Berlin
+    assert "Remote Media Co" not in joined         # excluded word + remote while only on-site is wanted
+    assert "Clip Studio" not in joined             # Munich is not in the chosen cities
+
+    calls = await harness.click(SearchCb(action="clear", field="cities").pack())
+    assert "вся Австрия + удалённо" in harness.texts(calls)[-1]

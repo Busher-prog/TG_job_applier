@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
+from urllib.parse import urlencode
 
 from aiogram import Bot, Router
 from aiogram.enums import ChatAction
@@ -19,18 +20,21 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.handlers.menu import SECTION_HANDLERS
-from app.bot.keyboards.callbacks import JobsCb, NavCb
+from app.bot.keyboards.callbacks import JobsCb, MenuCb, NavCb
 from app.bot.middlewares.consent import ConsentRequiredMiddleware
 from app.bot.states import JobSearchStates
 from app.bot.utils import esc, get_text_input, show
 from app.database.models import User
 from app.database.models.jobs import JobListing, JobMatch, SavedJob
 from app.database.repositories.profiles import ProfileRepository
+from app.providers.job_sources import get_job_sources
 from app.providers.job_sources.ats import ATS_KINDS
 from app.schemas.cv import ParsedCV
+from app.schemas.jobs import JobQuery
 from app.services.cv.facts import profile_to_facts
 from app.services.i18n import Translator
-from app.services.jobs.query import build_query, home_places
+from app.services.jobs.filters import filters_from, get_preference
+from app.services.jobs.query import build_query, expand_places, home_places
 from app.services.jobs.search import search_jobs
 
 logger = logging.getLogger(__name__)
@@ -40,8 +44,7 @@ router.message.middleware(ConsentRequiredMiddleware())
 router.callback_query.middleware(ConsentRequiredMiddleware())
 
 EXCERPT_CHARS = 450
-FEED_NAMES = {"arbeitnow": "Arbeitnow", "remotive": "Remotive", "himalayas": "Himalayas", "jobicy": "Jobicy",
-              "remoteok": "RemoteOK", "mock": "Demo"}
+FEED_NAMES = {"karriere_at": "karriere.at", "jobs_at": "jobs.at", "arbeitnow": "Arbeitnow", "mock": "Demo"}
 
 
 def _btn(text: str, cb: JobsCb | NavCb) -> InlineKeyboardButton:
@@ -69,7 +72,9 @@ async def start_job_search(
     rows = []
     if facts is not None:
         rows.append([_btn(_("jobs.btn_by_cv"), JobsCb(action="cv"))])
-    rows.append([_btn(_("menu.saved_jobs"), JobsCb(action="saved"))])
+    rows.append([_btn(_("menu.saved_jobs"), JobsCb(action="saved")),
+                 InlineKeyboardButton(text=_("menu.search_settings"),
+                                      callback_data=MenuCb(section="search_settings").pack())])
     rows.append([_btn(_("common.main_menu"), NavCb(to="menu"))])
     await show(target, _("jobs.ask_query"), InlineKeyboardMarkup(inline_keyboard=rows))
 
@@ -129,21 +134,47 @@ async def run_search(
         return
     status = await message.answer(_("jobs.searching"))
     await message.bot.send_chat_action(message.chat.id, ChatAction.TYPING)  # type: ignore[union-attr]
-    query = await build_query(text, facts, ui_language=user.interface_language, target_roles=roles)
-    outcome = await search_jobs(session, user, facts, query, ui_language=user.interface_language, home=home)
+    pref = await get_preference(session, user.id)
+    filters = filters_from(pref)
+    query = await build_query(text, facts, ui_language=user.interface_language,
+                              target_roles=(pref.target_roles if pref and pref.target_roles else roles))
+    if not query.locations and pref and pref.cities:
+        query = query.model_copy(update={"locations": expand_places(pref.cities)})
+    if filters.remote_only:
+        query = query.model_copy(update={"remote_only": True})
+    sources = get_job_sources(pref.sources if pref and pref.sources else None)
+    outcome = await search_jobs(session, user, facts, query, ui_language=user.interface_language, home=home,
+                                sources=sources, filters=filters)
     jobs = [j for j in outcome.jobs if j.is_new] if only_new else outcome.jobs
     summary = esc(query.summary or ", ".join(query.titles[:3]))
     await state.update_data(job_query=text, job_results=[j.listing_id for j in jobs])
+    linkedin = InlineKeyboardButton(text=_("jobs.btn_linkedin"), url=linkedin_search_url(query))
     retry_kb = InlineKeyboardMarkup(inline_keyboard=[
-        [_btn(_("jobs.btn_new_search"), JobsCb(action="new"))],
+        [_btn(_("jobs.btn_new_search"), JobsCb(action="new")),
+         InlineKeyboardButton(text=_("menu.search_settings"), callback_data=MenuCb(section="search_settings").pack())],
+        [linkedin],
         [_btn(_("common.main_menu"), NavCb(to="menu"))]])
     if not jobs:
         key = "jobs.no_new" if only_new and outcome.jobs else "jobs.not_found"
         await status.edit_text(_(key, query=summary), reply_markup=retry_kb)
         return
     note = _("jobs.sources_failed", count=len(outcome.sources_failed)) if outcome.sources_failed else ""
-    await status.edit_text(_("jobs.found", total=outcome.total_found, shown=len(jobs), query=summary) + note)
+    if filters.active or (pref and (pref.cities or pref.sources)):
+        note += "\n" + _("jobs.with_settings")
+    await status.edit_text(_("jobs.found", total=outcome.total_found, shown=len(jobs), query=summary) + note,
+                           reply_markup=InlineKeyboardMarkup(inline_keyboard=[[linkedin]]),
+                           disable_web_page_preview=True)
     await _send_card(message, user, _, session, state, 0, edit=False)
+
+
+def linkedin_search_url(query: JobQuery) -> str:
+    """A LinkedIn job search link with the same request (LinkedIn is opened by the user, not scraped)."""
+    params = {"keywords": (query.titles or [""])[0]}
+    places = [p for p in query.locations if p not in ("europe", "emea")]
+    params["location"] = places[0].title() if places else "Austria"
+    if query.remote_only:
+        params["f_WT"] = "2"
+    return "https://www.linkedin.com/jobs/search/?" + urlencode(params)
 
 
 # --- cards ---------------------------------------------------------------------------------------------

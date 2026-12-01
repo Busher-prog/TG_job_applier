@@ -34,3 +34,7 @@ class CoverLetterStates(StatesGroup):
 
 class JobSearchStates(StatesGroup):
     waiting_query = State()
+
+
+class SearchSettingsStates(StatesGroup):
+    waiting_value = State()

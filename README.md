@@ -52,12 +52,25 @@ HTML/JSON-LD extraction is covered by unit tests.
 * Entry points: **🔎 Find jobs** (`/jobs`), “🎯 match to my CV”, or any message like “найди мне работу
   дизайнером в Берлине” / “UX designer remote” (text or voice). **🆕 New jobs** re-runs the last search and
   shows only unseen jobs; **⭐ Saved jobs** lists saved cards.
-* Sources (`app/providers/job_sources/`), all official public APIs, no keys:
-  * company career sites through their ATS boards — Greenhouse, Lever, Ashby, SmartRecruiters
-    (41 verified companies, e.g. Stripe, HelloFresh, Celonis, SumUp, Adyen, Delivery Hero, Bosch, Spotify,
-    OpenAI, Notion, n8n; add more with `JOB_COMPANY_BOARDS=greenhouse:slug:Name,...`);
-  * open job feeds — Arbeitnow (DE/EU), Remotive, Himalayas, Jobicy, RemoteOK.
+* Sources (`app/providers/job_sources/`), in priority order (preferred source wins a duplicate and gets
+  a small ranking boost; the shown match % is not changed):
+  1. **karriere.at** and **jobs.at** — public search pages (robots.txt allows crawling), parsed for title,
+     company, place, employment type, salary and date; full text from the job page (schema.org JobPosting on
+     karriere.at, the description block on jobs.at) for the top results. Only queried for Austria.
+  2. Company career sites through their ATS boards — Greenhouse, Lever, Ashby, SmartRecruiters
+     (41 verified companies, e.g. Bosch, Delivery Hero, HelloFresh, Celonis, SumUp, Adyen, Spotify; add more with
+     `JOB_COMPANY_BOARDS=greenhouse:slug:Name,...`).
+  3. Arbeitnow feed (DE/AT/EU).
+  Remotive, Himalayas, Jobicy and RemoteOK were removed on request. LinkedIn is **not** scraped (its terms forbid
+  it): result screens have a “same search on LinkedIn” link instead. AMS eJob-Room, willhaben, StepStone,
+  hokify, unijobs.at, derStandard Karriere and meta.job are not connected yet (their hosts are not reachable
+  from the development sandbox, so nothing could be tested).
   Lists are cached for 30 min; a failing source never breaks the search (reported to the user).
+* **⚙️ Search settings** (`/search`, menu, buttons on the search screens) — stored in `search_preferences`:
+  roles (empty = from the CV), cities / regions (empty = all of Austria + remote), work format (on-site / hybrid /
+  remote), employment (full-time / part-time / internship / freelance), minimum gross salary (per month ×14 or per
+  year), excluded words, sources. Applied as hard filters to every search and to “New jobs”; unknown values
+  (no salary, no employment type stated) never hide a job.
 * Pipeline: Job Query agent (request → role keywords in en/local language, places, remote) with a
   rule-based fallback → parallel fetch → title / location filters (region-locked remote jobs such as
   “Remote (US)” are dropped for a candidate in Europe, using the profile city/country) → dedupe →
@@ -65,14 +78,14 @@ HTML/JSON-LD extraction is covered by unit tests.
   Job Match agent for the top 8 (fit + reasons + missing requirements, grounded in CV facts) →
   `job_listings` / `job_matches` (`shown_at` drives “new jobs”).
 * Card buttons: open the job (apply on the company site), cover letter for this job, save.
-* Verified live (Gemini + real sources): e.g. “content creator, Berlin or remote” → MAGYC DRINKS (Berlin),
-  VaynerMedia (remote), HelloFresh “Senior AI Content Creator” rated *partial* with the missing GenAI
-  skills listed. Gemini’s Google Search tool is **not** used: on the free tier it returns 429.
+* Verified live (Gemini + real sources): “content creator или social media manager в Вене” → 12 jobs in ~10–17 s,
+  mostly from karriere.at / jobs.at (Litus Management, ISS Facility Services, Wienerberger…), the same job found on
+  both portals shown once, each with grounded reasons and missing requirements. Gemini’s Google Search tool is **not** used: on the free tier it returns 429.
 * Arbeitnow’s terms ask commercial users to contact them — check before a paid launch.
 
 ### What was verified in this repository
 
-* `pytest`: **148 tests pass** (unit + integration against a real PostgreSQL 16):
+* `pytest`: **159 tests pass** (unit + integration against a real PostgreSQL 16):
   * file validation (format by magic bytes, size, legacy `.doc`, encrypted/corrupted files, zip bombs);
   * text extraction from PDF (incl. embedded hyperlinks, Cyrillic) and DOCX (incl. headers and tables);
   * **real OCR** of an image-only PDF with Tesseract;
